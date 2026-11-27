@@ -8,10 +8,10 @@ de los `train_args` guardados dentro de `best.pt` y `best_v8.pt`.
 |---|---|---|---|---|---|
 | v1 | 08/06/2026 | `v1.yaml` | ucu-udelar-2026-a / 1 | Línea base YOLOv8m, 50 épocas, 640 px | 0,404 / 0,224 |
 | v2 | 09/06/2026 | `v2.yaml` | ucu-udelar-2026-a / 2 | 100 épocas, rebalance 70/15/15, stretch 640 | 0,478 / 0,252 |
-| v3 | 11/06/2026 | `v3.yaml` | ucu-udelar-2026-a / 3 | YOLOv8l, 80/10/10, rotación ±45°, auto-contraste | completar |
-| v4 | 17/06/2026 | `v4.yaml` | subdataset-ucu-udelar-2026-a / 1 | Subdataset de 33 imágenes (10 por clase) | completar |
-| v5 | 18/06/2026 | `v5.yaml` | confirmar | Todas las imágenes con < 30 colonias (165) | completar |
-| v6 | 02/07/2026 | `v6.yaml` | subdataset_v2-ucu-udelar-2026-a / 2 | ~30 colonias por placa, clases balanceadas | completar |
+| v3 | 11/06/2026 | `v3.yaml` | ucu-udelar-2026-a / 3 | YOLOv8l, 80/10/10, rotación ±45°, auto-contraste |  |
+| v4 | 17/06/2026 | `v4.yaml` | subdataset-ucu-udelar-2026-a / 1 | Subdataset de 33 imágenes (10 por clase) |  |
+| v5 | 18/06/2026 | `v5.yaml` | . | Todas las imágenes con < 30 colonias (165) |  |
+| v6 | 02/07/2026 | `v6.yaml` | subdataset_v2-ucu-udelar-2026-a / 2 | ~30 colonias por placa, clases balanceadas |  |
 | v7 | ≈ 25/09/2026 | `v7.yaml` | subdataset_v2-ucu-udelar-2026-a / 4 | Receta de Pintavirooj et al.: Adam, lr 1e-4, 10 épocas, 224 px | 0,106 / 0,040 |
 | v8 | 25/09/2026 | `v8.yaml` | subdataset_v2-ucu-udelar-2026-a / 5 | Receta corregida: 100 épocas, 640 px, augmentaciones del paper | 0,928 / 0,608 |
 
