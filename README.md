@@ -88,8 +88,8 @@ con la misma métrica que los YOLO (|detectadas − anotadas| por foto):
 
 | Método | Error de conteo (test) | Especie |
 |---|---|---|
-| YOLOv8m v8 (`best_v8.pt`) | 0,87 | sí |
-| YOLOv8m, receta v8 re-entrenada (3 seeds) | [completar] | sí |
+| YOLOv8m v8 (`best_v8.pt`) | 0,87 | sí (81 %) |
+| YOLOv8m, receta v8 re-entrenada (seeds 0, 1, 2; Colab T4, 30/11/2026) | 1,56 ± 0,15 | sí (65,6 ± 4,9 %) |
 | Hough, perfil `limpio` | 1,48 | no |
 
 ## Prueba de especificidad

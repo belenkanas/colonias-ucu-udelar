@@ -136,12 +136,13 @@ conteo = |colonias detectadas − cajas anotadas|, promedio por placa.
 | Método | Error de conteo | Especie | Necesita |
 |---|---|---|---|
 | YOLOv8m v8 (Belén) | **0,87** | 77 % | GPU para entrenar |
+| YOLOv8m receta v8, re-entrenado 3 veces (promedio ± desvío) | 1,56 ± 0,15 | 66 ± 5 % | GPU para entrenar |
 | B · YOLOv8m AGAR → set limpio | 1,13 | 74 % | GPU para entrenar |
 | A · YOLOv8m + MLCA, AGAR → set limpio | 1,26 | 81 % | GPU para entrenar |
 | C · YOLOv8m + MLCA, COCO → set limpio | 1,42 | 77 % | GPU para entrenar |
 | **Hough, sin inteligencia artificial** (ajustado con train + valid) | **1,48** | — | nada: menos de 0,2 s por placa en CPU |
 
-Hough cuenta casi como los detectores, pero no dice la especie.
+Hough cuenta casi como los detectores (y como el v8 re-entrenado), pero no dice la especie. La receta del v8 re-entrenada da en test un poco menos que el `best_v8.pt` original: con 31 fotos, la semilla pesa mucho.
 
 ## Especificidad: un YOLO entrenado solo con *E. coli*
 Probado en 6792 placas de AGAR de otras especies, que nunca vio (conf 0,5; IoU ≥ 0,5).
