@@ -59,6 +59,10 @@ def descargar(nombre: str) -> str:
     # las clases se leen del data.yaml descargado, para que coincidan con los ids de las etiquetas
     names = yaml.safe_load((destino / "data.yaml").read_text())["names"]
     names = list(names.values()) if isinstance(names, dict) else list(names)
+    if cfg.get("forzar_clases"):
+        # p. ej. agar_subdataset_ecoli: Roboflow exporta 1 clase, pero se declaran las 3 para que los
+        # índices coincidan con el dataset donde se prueba el modelo (las etiquetas usan solo la 0)
+        names = list(cfg["clases"])
     data_yaml = DATA_DIR / f"{nombre}.yaml"
     data_yaml.write_text(yaml.safe_dump(
         {"path": str(destino), "train": "train/images", "val": "valid/images",
