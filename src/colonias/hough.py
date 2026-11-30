@@ -2,6 +2,7 @@
 
     python -m colonias.hough foto.jpg
     python -m colonias.hough carpeta/ -o results/hough
+    python -m colonias.hough data/subdataset_v2_v5/test/images --perfil limpio
 
 Réplica del método de Rehman et al. (2025), "A comparison of bacterial colonies count from Petri
 dishes utilizing Hough transform and traditional manual counting" (arXiv:2505.20365):
@@ -45,6 +46,17 @@ class HoughParams:
     borde: float = 0.80    # fracción del radio de la placa que se analiza
 
 
+# Perfiles de parámetros:
+# * RODRIGUES: los de arriba, elegidos sobre ~100 placas de Rodrigues et al. (2022), 3024 x 4032 px.
+# * LIMPIO: ajustados con train + valid del set limpio (subdataset_v2_v5, 126 fotos, búsqueda en
+#   grilla sobre param2, c, min_fill y borde). En sus 31 fotos de test: error de conteo 1,48
+#   colonias por placa (los parámetros de RODRIGUES dan 2,81).
+PERFILES = {
+    "rodrigues": HoughParams(),
+    "limpio": HoughParams(param2=14, min_fill=0.7),
+}
+
+
 @dataclass
 class Resultado:
     circulos: list[tuple[int, int, int]] = field(default_factory=list)
@@ -70,6 +82,28 @@ def ubicar_placa(bgr: np.ndarray) -> tuple[int, int, int]:
     return w // 2, h // 2, min(h, w) // 2
 
 
+def desovalar(bgr: np.ndarray, tolerancia: float = 0.15) -> np.ndarray:
+    """Si la placa quedó ovalada (foto reescalada a cuadrado, como exporta Roboflow), la estira
+    en el eje corto para que vuelva a ser un círculo. Una placa redonda no se toca."""
+    gris = cv2.GaussianBlur(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY), (9, 9), 0)
+    _, mask = cv2.threshold(gris, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    contornos, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contornos:
+        return bgr
+    c = max(contornos, key=cv2.contourArea)
+    if len(c) < 5 or cv2.contourArea(c) < 0.05 * gris.size:
+        return bgr
+    _, _, ancho, alto = cv2.boundingRect(c)
+    razon = ancho / alto
+    if abs(razon - 1) <= tolerancia:
+        return bgr
+    h, w = bgr.shape[:2]
+    if razon < 1:   # más alta que ancha: estirar en x
+        return cv2.resize(bgr, (round(w / razon), h), interpolation=cv2.INTER_CUBIC)
+    return cv2.resize(bgr, (w, round(h * razon)), interpolation=cv2.INTER_CUBIC)
+
+
 def cargar_placa(foto: str | Path | Image.Image | np.ndarray) -> np.ndarray:
     """Recorta un cuadrado alrededor de la placa y lo lleva a 512 x 512 (sale en BGR).
 
@@ -84,6 +118,7 @@ def cargar_placa(foto: str | Path | Image.Image | np.ndarray) -> np.ndarray:
         img = Image.open(foto).convert("RGB")
     img.thumbnail((1024, 1024))
     bgr = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
+    bgr = desovalar(bgr)
     x, y, r = ubicar_placa(bgr)
     pad = cv2.copyMakeBorder(bgr, r, r, r, r, cv2.BORDER_CONSTANT, value=0)
     return cv2.resize(pad[y: y + 2 * r, x: x + 2 * r], (TAM, TAM), interpolation=cv2.INTER_AREA)
@@ -151,6 +186,7 @@ def main() -> None:
     a.add_argument("entrada", type=Path, help="una foto o una carpeta (se recorre entera)")
     a.add_argument("-o", "--salida", type=Path, default=Path("results/hough"))
     a.add_argument("--sin-imagenes", action="store_true", help="no guardar los paneles anotados")
+    a.add_argument("--perfil", choices=PERFILES, default="rodrigues", help="parámetros: rodrigues o limpio")
     args = a.parse_args()
 
     fotos = [args.entrada] if args.entrada.is_file() else sorted(
@@ -158,7 +194,7 @@ def main() -> None:
     (args.salida / "anotadas").mkdir(parents=True, exist_ok=True)
     filas = ["foto,colonias,segundos"]
     for f in fotos:
-        res = contar(f)
+        res = contar(f, PERFILES[args.perfil])
         rel = f.relative_to(args.entrada) if args.entrada.is_dir() else Path(f.name)
         if not args.sin_imagenes:
             cv2.imwrite(str(args.salida / "anotadas" / f"{'__'.join(rel.with_suffix('').parts)}.jpg"), panel(res))
