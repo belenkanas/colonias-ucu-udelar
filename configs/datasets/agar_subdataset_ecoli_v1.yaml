@@ -1,0 +1,16 @@
+# Dataset agar_subdataset_ecoli_v1: se descarga con  python -m colonias.data agar_subdataset_ecoli_v1
+workspace: ucuestudiantesproyecto-gmail-com
+proyecto: agar_subdataset_ecoli
+version: 1
+clases:
+- E-coli
+- P-aeruginosa
+- S-aureus
+forzar_clases: true
+fotos:
+  train: 1408
+  valid: 325
+  test: 433
+notas: 'Las placas de agar_subdataset_v1 que tienen solo E. coli (experimento de especificidad). Las
+  etiquetas solo usan la clase 0; se declaran las 3 clases para que los índices coincidan con
+  agar_subdataset_v1, donde se hace la prueba.'
