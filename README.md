@@ -147,7 +147,6 @@ Las imágenes no se suben al repo: se descargan de Roboflow en la versión exact
 
 - AGAR: Majchrowska et al. (2025), licencia CC BY-NC. Convertido a formato Roboflow con
   [AGAR2Roboflow](https://github.com/leapereira/AGAR2Roboflow).
-- [Completar: origen de las fotos propias y su licencia.]
 
 ## Estructura
 
